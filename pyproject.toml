@@ -1,0 +1,23 @@
+[project]
+name = "real-time"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "hypercide4", email = "hypercide4@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "deepgram-sdk>=7.24.0",
+    "google-genai>=3.11.1",
+    "numpy>=2.5.5",
+    "pyaudiowpatch>=0.2.12.9",
+    "pyinstaller>=6.22.3",
+]
+
+[project.scripts]
+real-time = "real_time:main"
+
+[build-system]
+requires = ["uv_build>=0.12.22,<0.13.0"]
+build-backend = "uv_build"
