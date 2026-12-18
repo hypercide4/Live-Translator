@@ -1,5 +1,3 @@
-"""Live speech transcription and English translation."""
-
 from __future__ import annotations
 
 import os
@@ -30,7 +28,7 @@ SYSTEM_PROMPT = (
     "Previous context is only for resolving references and sentence fragments: "
     "never translate it, quote it, or repeat it in your answer. Translate only the "
     "current transcript, even if it is incomplete. "
-    "Translate Japanese or Chinese into natural English. Fix minor ASR typos if "
+    "Translate into natural English. Fix minor ASR typos if "
     "obvious from context, preserve proper names and titles, keep tone natural, "
     "and return ONLY the translation with no notes, labels, or explanations. "
 )
