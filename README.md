@@ -13,12 +13,11 @@ The app captures system audio through a Windows loopback input.
 
 ## Setup
 
-1. Set these environment variables in Windows:
+1. Set these environment variables in Windows or in a .env file:
 
    - `DEEPGRAM_API_KEY`
    - `GEMINI_API_KEY`
-
-   The application reads them from the process environment. Restart your terminal after adding them in Windows Environment Variables.
+   The application reads them from the process environment. Restart your terminal if you added them in Windows Environment Variables.
 
 2. In PowerShell, from the project directory, install the dependencies:
 
