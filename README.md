@@ -4,7 +4,7 @@ A Windows desktop-audio listener that streams speech to Deepgram for transcripti
 
 ## Requirements
 
-- Windows with an audio output device
+- Windows
 - Python 3.14 or newer
 - [uv](https://docs.astral.sh/uv/)
 - A Deepgram API key and a Gemini API key
@@ -34,7 +34,7 @@ The app captures system audio through a Windows loopback input.
 
    You can also run `open.bat` from the project directory.
 
-Alternatively you can use LiveTranslator.exe
+Alternatively you can use the .exe from releases
 
 Press **Ctrl+C** in the terminal to stop.
 
@@ -44,8 +44,7 @@ Edit the constants near the top of `src/real_time/__init__.py`:
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-|`SOURCE_LANGUAGE` | `en` | Sets speech recognition language, when set to `en` no message is sent to gemini as no translation
-is neeeded
+|`SOURCE_LANGUAGE` | `en` | Sets speech recognition language. When set to `en` no message is sent to Gemini as no translation is needed. Any language that Deepgram nova-3 supports is supported.
 | `ENABLE_SEVEN_SECOND_FINALIZE` | `False` | When `True`, asks Deepgram to finalize the current transcript every 7 seconds during continuous speech. When `False`, transcripts are finalized based on detected pauses. |
 | `MAX_TRANSCRIPT_INTERVAL_SECONDS` | `7.0` | Interval used by the 7-second finalize option. |
 | `ENABLE_SPEAKER_DIARIZATION` | `True` | Adds speaker labels such as `[Speaker 0]` to transcript segments when supported by Deepgram. This uses additional Deepgram credits. |
