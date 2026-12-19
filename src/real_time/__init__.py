@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import queue
+import sys
 import threading
 import time
 from collections import deque
@@ -12,6 +13,7 @@ import numpy as np
 import pyaudiowpatch as pyaudio
 from deepgram import DeepgramClient
 from deepgram.core.events import EventType
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
@@ -20,9 +22,18 @@ MAX_QUEUED_AUDIO_CHUNKS = 128
 ENDPOINTING_MS = 400
 
 MAX_TRANSCRIPT_INTERVAL_SECONDS = 7.0
+KEEPALIVE_INTERVAL_SECONDS = 8.0
 DEEPGRAM_MODEL = "nova-3"
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+if getattr(sys, "frozen", False):
+    application_path = os.path.dirname(sys.executable)
+else:
+    application_path = os.path.dirname(os.path.abspath(__file__))
+
+env_path = os.path.join(application_path, ".env")
+load_dotenv(dotenv_path=env_path)
 
 SYSTEM_PROMPT = (
     "You are a fast real-time speech subtitle translator into natural English. "
@@ -336,6 +347,7 @@ def main() -> None:
 
             def sender_loop() -> None:
                 next_finalize_at = time.monotonic() + MAX_TRANSCRIPT_INTERVAL_SECONDS
+                last_client_frame_at = time.monotonic()
                 sent_audio_since_finalize = False
                 while not capture_stop.is_set() or not audio_queue.empty():
                     try:
@@ -347,10 +359,23 @@ def main() -> None:
                             )
                         chunk = audio_queue.get(timeout=wait_seconds)
                     except queue.Empty:
+                        now = time.monotonic()
+                        if (
+                            not capture_stop.is_set()
+                            and now - last_client_frame_at >= KEEPALIVE_INTERVAL_SECONDS
+                        ):
+                            try:
+                                # Use Deepgram's text control frame; an empty audio frame can close the socket.
+                                connection.send_keep_alive()
+                            except Exception as exc:
+                                on_error(exc)
+                                capture_stop.set()
+                                return
+                            last_client_frame_at = time.monotonic()
                         if (
                             ENABLE_SEVEN_SECOND_FINALIZE
                             and sent_audio_since_finalize
-                            and time.monotonic() >= next_finalize_at
+                            and now >= next_finalize_at
                         ):
                             try:
                                 connection.send_finalize()
@@ -362,9 +387,11 @@ def main() -> None:
                             next_finalize_at = (
                                 time.monotonic() + MAX_TRANSCRIPT_INTERVAL_SECONDS
                             )
+                            last_client_frame_at = time.monotonic()
                         continue
                     try:
                         connection.send_media(chunk)
+                        last_client_frame_at = time.monotonic()
                         sent_audio_since_finalize = True
                     except Exception as exc:
                         on_error(exc)
@@ -386,6 +413,7 @@ def main() -> None:
                         next_finalize_at = (
                             time.monotonic() + MAX_TRANSCRIPT_INTERVAL_SECONDS
                         )
+                        last_client_frame_at = time.monotonic()
                 try:
                     connection.send_finalize()
                     connection.send_close_stream()
